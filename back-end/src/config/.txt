@@ -1,0 +1,21 @@
+tạo file .env để lưu thông tin , mật khẩu của db vì vấn đề bảo mật 
+sau đó để đọc file .env cần cài thư viện  :  npm install dotenv
+tạo file db và sử dụng dotenv.config() để đọc file .env
+=> process.env.TÊN : để lấy dử liệu trong file .env
+
+tiếp theo sẽ viết api theo luồng như sau
+B1 : Repository (src/repositories/student.repository.js) 
+-> đây là nơi để viết query , truy cập dữ liệu , kết nối db , thực thi lệnh SQL -> Không xử lý logic kinh doanh, không đụng tới HTTP
+
+B2 : Service 
+-> kiểm tra data , trả về status gì -> ko dùng req , res của express
+
+B3 : Controller
+-> xử lí giao tiếp HTTP , đọc req , res và trả data về dạng json()
+
+B4 : Route
+-> định tuyến endpoint , path
+
+B4 : APP hoặc server
+-> cấu hình ứng dụng , Nạp .env, middleware phân giải JSON, cấu hình Error Handler
+
