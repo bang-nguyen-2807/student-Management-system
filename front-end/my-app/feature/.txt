@@ -1,0 +1,17 @@
+extraReducers là nơi để xử lý các action không được định nghĩa trong reducers của slice hiện tại.
+Khi nào nên dùng extraReducers?
+
+Hãy dùng extraReducers khi:
+
+✅ Xử lý các trạng thái pending, fulfilled, rejected của createAsyncThunk.
+✅ Muốn một slice phản ứng với action từ slice khác.
+✅ Muốn nhiều slice cùng xử lý một action chung (ví dụ: logout, resetApp).
+✅ Muốn dùng addMatcher hoặc addDefaultCase để xử lý nhiều action theo một quy tắc.
+
+Còn nếu action chỉ dùng để thay đổi state của chính slice (ví dụ increment, decrement, addTodo, removeTodo) thì nên định nghĩa trong reducers. Đây cũng là cách dùng phổ biến và được khuyến nghị trong Redux Toolkit.
+
+
+trong createAsyncThunk
+pending : đang chờ xử lí
+fulfilled : đã hoàn tất
+rejected : bị từ chối
