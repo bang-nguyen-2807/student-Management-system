@@ -31,6 +31,10 @@ export interface InfoUpdateStudent {
     Score : number;
     ClassId : number;
 }
+export interface InfoAddClass{
+    ClassName : string;
+    Description : string
+}
 interface studentState{
     data : infoStudent[];
     classList: { ClassId: number; ClassName: string }[]; // dành riêng cho lưu danh sách lớp
@@ -116,7 +120,7 @@ export const fetchAddStudent = createAsyncThunk(
 //DELETE
 export const fetchDeleteStudent = createAsyncThunk(
     "student/DeleteStudent",
-    async(studentId : Number, thunkAPI)=>{
+    async(studentId : number, thunkAPI)=>{
         try{
             const res = await fetch(`/api/admin/student/${studentId}`, {
                 method : "DELETE",
@@ -170,6 +174,28 @@ export const fetchClass = createAsyncThunk(
         }catch(err){
             console.log("error fetch class" , err)
         }
+    }
+)
+// POST class in localhost5000/api/admin/Class/addClass
+export const fetchAddClass = createAsyncThunk(
+    "class/fetchAddClass" , async(Class : InfoAddClass , thunkAPI)=>{
+        try{
+            const res = await fetch("http://localhost:5000/api/admin/Class/addClass" , {
+                method : "POST",
+                body : JSON.stringify(Class),
+                headers : {"Content-Type" : "application/json"}
+            })
+            const data = await res.json();
+            if(res.ok){
+                return data;
+            }else{
+                return thunkAPI.rejectWithValue(data?.message || "Lỗi khi thêm lớp học")
+            }
+
+        }catch(err : any){
+            return thunkAPI.rejectWithValue("Không thể thêm sinh viên: " + err.message)
+        }
+
     }
 )
 const studentSlice = createSlice({
@@ -243,6 +269,20 @@ const studentSlice = createSlice({
             state.classList = action.payload
         })
         .addCase(fetchClass.rejected , (state , action)=>{
+            state.loading = false;
+            state.err = action.payload as string;
+        })
+        //post class
+        .addCase(fetchAddClass.pending , (state)=>{
+            state.loading = true;
+            state.err = null;
+        })
+        .addCase(fetchAddClass.fulfilled , (state , action)=>{
+            state.loading = false;
+            state.err = null;
+            state.classList = action.payload
+        })
+        .addCase(fetchAddClass.rejected , (state , action)=>{
             state.loading = false;
             state.err = action.payload as string;
         })

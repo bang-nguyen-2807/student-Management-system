@@ -2,7 +2,7 @@
 
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/store/store";
-import { fetchStudent, fetchAddStudent , fetchDeleteStudent , fetchUpdateStudent , fetchClass , InfoUpdateStudent, InfoAddStudent } from "@/feature/admin/student/studentSlice";
+import { fetchStudent, fetchAddStudent , fetchDeleteStudent , fetchUpdateStudent , fetchClass , fetchAddClass , InfoAddClass , InfoUpdateStudent, InfoAddStudent } from "@/feature/admin/student/studentSlice";
 import { useEffect, useState } from "react";
 import Modal from "@/components/modal/modal";
 
@@ -24,6 +24,14 @@ export default function Student() {
         Email: "",
         Score: 0,
         ClassId: ""
+    });
+
+    // State quản lý Modal & Form thêm lớp học
+    const [isClassModalOpen, setIsClassModalOpen] = useState(false);
+    const [submittingClass, setSubmittingClass] = useState(false);
+    const [classFormData, setClassFormData] = useState<InfoAddClass>({
+        ClassName: "",
+        Description: ""
     });
 
     // State quản lý Modal Xóa Sinh Viên dùng chung
@@ -77,6 +85,14 @@ export default function Student() {
         });
     };
 
+    // reset form lớp học
+    const resetClassForm = () => {
+        setClassFormData({
+            ClassName: "",
+            Description: ""
+        });
+    };
+
     // add student 
     const handleAddStudent = async (studentData: InfoAddStudent) => {
         try {
@@ -127,6 +143,36 @@ export default function Student() {
     useEffect(() => {
         dispatch(fetchClass());
     }, [dispatch]);
+    const handleAddClass = async(Class : InfoAddClass)=>{
+        try{
+            const actionResult = await dispatch(fetchAddClass(Class));
+            if(fetchAddClass.fulfilled.match(actionResult)){
+                dispatch(fetchClass());
+                return true;
+            }
+            return false;
+        }catch(err){
+            console.log(err);
+            return false;
+        }
+    }
+
+    // Xử lý gửi form thêm lớp học trong Modal
+    const handleSubmitAddClass = async () => {
+        if (!classFormData.ClassName.trim()) {
+            alert("Vui lòng nhập Tên lớp học!");
+            return;
+        }
+
+        setSubmittingClass(true);
+        const isSuccess = await handleAddClass(classFormData);
+        setSubmittingClass(false);
+
+        if (isSuccess) {
+            setIsClassModalOpen(false);
+            resetClassForm();
+        }
+    };
     // Xử lý khi xác nhận xóa ở Modal Danger
     const handleConfirmDelete = async () => {
         if (!deleteModal.studentId) return;
@@ -250,6 +296,17 @@ export default function Student() {
                             <span>Thêm sinh viên</span>
                         </button>
 
+                        {/* Nút Thêm Lớp Học Mới */}
+                        <button
+                            onClick={() => setIsClassModalOpen(true)}
+                            className="inline-flex items-center space-x-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            <span>Thêm lớp học</span>
+                        </button>
+
                         <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-center shadow-lg">
                             <div className="text-xs text-slate-400 font-medium">Tổng Sinh Viên</div>
                             <div className="text-lg font-bold text-indigo-400 flex items-center justify-center gap-1.5 mt-1">
@@ -304,7 +361,7 @@ export default function Student() {
                                     className="w-full pl-10 pr-9 py-2.5 bg-slate-950/80 border border-slate-800 focus:border-indigo-500/80 rounded-2xl text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all appearance-none cursor-pointer font-medium shadow-inner"
                                 >
                                     <option value="" className="bg-slate-900 text-slate-200">-- Tất cả các lớp --</option>
-                                    {classList?.map((cls) => (
+                                    {Array.isArray(classList) && classList.map((cls) => (
                                         <option key={cls.ClassId} value={cls.ClassId} className="bg-slate-900 text-slate-200">
                                             {cls.ClassName}
                                         </option>
@@ -646,6 +703,59 @@ export default function Student() {
                             value={formData.Score}
                             onChange={(e) => setFormData({ ...formData, Score: Number(e.target.value) })}
                             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-indigo-500 transition-colors"
+                        />
+                    </div>
+                </div>
+            </Modal>
+
+            {/* Modal Thêm Lớp Học Dùng Chung (modal.tsx) */}
+            <Modal
+                isOpen={isClassModalOpen}
+                onClose={() => {
+                    setIsClassModalOpen(false);
+                    resetClassForm();
+                }}
+                title="Thêm Lớp Học Mới"
+                description="Điền thông tin tên lớp và mô tả để tạo lớp học mới trong hệ thống."
+                size="md"
+                variant="default"
+                confirmText="Thêm mới"
+                cancelText="Hủy bỏ"
+                onConfirm={handleSubmitAddClass}
+                isLoadingConfirm={submittingClass}
+            >
+                {/* Hiển thị thông báo lỗi trực tiếp bên trong Modal nếu API trả về lỗi */}
+                {err && (
+                    <div className="p-3 mb-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+                        <span>⚠️</span>
+                        <span>{err}</span>
+                    </div>
+                )}
+
+                <div className="space-y-4">
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Tên Lớp Học <span className="text-rose-400">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="Ví dụ: CNTT K18, KTPM 01..."
+                            value={classFormData.ClassName}
+                            onChange={(e) => setClassFormData({ ...classFormData, ClassName: e.target.value })}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-indigo-500 transition-colors"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Mô Tả Lớp Học
+                        </label>
+                        <textarea
+                            rows={3}
+                            placeholder="Nhập mô tả chi tiết về lớp học..."
+                            value={classFormData.Description}
+                            onChange={(e) => setClassFormData({ ...classFormData, Description: e.target.value })}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-indigo-500 transition-colors resize-none"
                         />
                     </div>
                 </div>
