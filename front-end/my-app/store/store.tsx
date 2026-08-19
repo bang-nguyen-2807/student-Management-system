@@ -5,6 +5,7 @@ import studentSlice from "@/feature/admin/student/studentSlice";
 import teacherSlice from "@/feature/admin/teacher/teacherSlice";
 import dashboardTeacherSlice from "@/feature/teacher/dashboard/dashboardTeacherSlice";
 import classOfTeacherSlice from "@/feature/teacher/classOfTeacher/classOfTeacherSlice";
+import teacherScoreSlice from "@/feature/teacher/score/teacherScoreSlice";
 export const store = configureStore({
     reducer: {
         login: loginSlice,
@@ -14,7 +15,8 @@ export const store = configureStore({
         teacher: teacherSlice,
         // teacher
         dashboardTeacher : dashboardTeacherSlice,
-        classOfTeacher : classOfTeacherSlice
+        classOfTeacher : classOfTeacherSlice,
+        teacherScore : teacherScoreSlice
     }
 })
 export type RootState = ReturnType<typeof store.getState>; // xác định kiểu dữ liệu của store
