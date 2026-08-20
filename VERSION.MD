@@ -9,3 +9,5 @@ version 2 : create backend with expressjs
 update 2.0 : write api with express for teacher page , add feature CRUD for teacher page
 update 2.1 : use backend and write api for class in Admin
 update 2.2 : create score page for teacher
+update 2.3: create student page with redux toolkit and api for student page . use backend with express 
+          
