@@ -10,4 +10,5 @@ update 2.0 : write api with express for teacher page , add feature CRUD for teac
 update 2.1 : use backend and write api for class in Admin
 update 2.2 : create score page for teacher
 update 2.3: create student page with redux toolkit and api for student page . use backend with express 
+update 2.4 : fix error search Name Student in Admin . use %name% instead of name% for search last name
           
