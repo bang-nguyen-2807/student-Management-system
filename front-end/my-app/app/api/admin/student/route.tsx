@@ -61,8 +61,17 @@ export async function GET(req : Request){
         let arrQueryStudent : string[] = [];
         // truyền từ khóa tìm kiếm vào input -> thêm điều kiện WHERE (tìm theo Tên không phân biệt dấu, Mã SV, SĐT)
         if(search){
-            arrQueryStudent.push(` s.FullName COLLATE Latin1_General_CI_AI LIKE @search OR s.StudentCode LIKE @search OR s.Phone LIKE @search`);
-            request.input("search" , sql.NVarChar(255) , `%${search}`);
+            arrQueryStudent.push(`
+        (
+            RIGHT(
+                s.FullName,
+                CHARINDEX(' ', REVERSE(RTRIM(s.FullName)) + ' ') - 1
+            ) COLLATE Latin1_General_CI_AI LIKE @search
+            OR s.StudentCode LIKE @search
+            OR s.Phone LIKE @search
+        )
+    `);
+            request.input("search" , sql.NVarChar(255) , `%${search}%`);
         }
         if(classId && classId !== "0"){ // Chỉ lọc theo ClassId khi classId hợp lệ (khác rỗng và khác "0"
             arrQueryStudent.push(` s.ClassId = @classId`);
