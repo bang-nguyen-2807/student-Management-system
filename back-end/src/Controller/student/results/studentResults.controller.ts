@@ -1,5 +1,6 @@
 import { StudentResultsServices } from "../../../Services/student/results/studentResults.services";
 import { Request, Response } from "express";
+import { StatusCodes } from 'http-status-codes';
 
 export class StudentResultsController {
     private studentResultsServices: StudentResultsServices;
@@ -13,16 +14,16 @@ export class StudentResultsController {
         try {
             const studentId = parseInt(req.params.studentId);
             if (isNaN(studentId)) {
-                return res.status(400).json({ success: false, message: "Id sinh viên không hợp lệ" });
+                return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: "Id sinh viên không hợp lệ" });
             }
 
             const data = await this.studentResultsServices.getStudentResultsServices(studentId);
-            return res.status(200).json({
+            return res.status(StatusCodes.OK).json({
                 success: true,
                 data
             });
         } catch (error: any) {
-            const status = error.message.includes("Không tìm thấy") ? 404 : 500;
+            const status = error.message.includes("Không tìm thấy") ? StatusCodes.NOT_FOUND : StatusCodes.INTERNAL_SERVER_ERROR;
             return res.status(status).json({ success: false, message: error.message });
         }
     };

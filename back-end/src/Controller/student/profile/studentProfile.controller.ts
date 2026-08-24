@@ -1,5 +1,6 @@
 import { StudentProfileServices } from "../../../Services/student/profile/studentProfile.services";
 import { Request, Response } from "express";
+import { StatusCodes } from 'http-status-codes';
 
 export class StudentProfileController {
     private studentProfileServices: StudentProfileServices;
@@ -13,16 +14,16 @@ export class StudentProfileController {
         try {
             const studentId = parseInt(req.params.studentId);
             if (isNaN(studentId)) {
-                return res.status(400).json({ success: false, message: "Id sinh viên không hợp lệ" });
+                return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: "Id sinh viên không hợp lệ" });
             }
 
             const data = await this.studentProfileServices.getStudentProfileServices(studentId);
-            return res.status(200).json({
+            return res.status(StatusCodes.OK).json({
                 success: true,
                 data
             });
         } catch (error: any) {
-            const status = error.message.includes("Không tìm thấy") ? 404 : 500;
+            const status = error.message.includes("Không tìm thấy") ? StatusCodes.NOT_FOUND : StatusCodes.INTERNAL_SERVER_ERROR;
             return res.status(status).json({ success: false, message: error.message });
         }
     };
@@ -34,13 +35,13 @@ export class StudentProfileController {
             const { Phone, Email, Address } = req.body;
 
             if (isNaN(studentId)) {
-                return res.status(400).json({ success: false, message: "Id sinh viên không hợp lệ" });
+                return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: "Id sinh viên không hợp lệ" });
             }
 
             const result = await this.studentProfileServices.updateStudentProfileServices(studentId, Phone, Email, Address);
-            return res.status(200).json(result);
+            return res.status(StatusCodes.OK).json(result);
         } catch (error: any) {
-            return res.status(400).json({ success: false, message: error.message });
+            return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: error.message });
         }
     };
 
@@ -51,13 +52,13 @@ export class StudentProfileController {
             const { oldPassword, newPassword } = req.body;
 
             if (isNaN(studentId)) {
-                return res.status(400).json({ success: false, message: "Id sinh viên không hợp lệ" });
+                return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: "Id sinh viên không hợp lệ" });
             }
 
             const result = await this.studentProfileServices.changeStudentPasswordServices(studentId, oldPassword, newPassword);
-            return res.status(200).json(result);
+            return res.status(StatusCodes.OK).json(result);
         } catch (error: any) {
-            return res.status(400).json({ success: false, message: error.message });
+            return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: error.message });
         }
     };
 }
