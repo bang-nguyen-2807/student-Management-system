@@ -1,5 +1,6 @@
 import { connnectDB } from "../../../config/database";
 import sql from "mssql";
+import { redis } from "../../../config/redis";
 
 export class StudentProfileRepo {
     // Lấy thông tin chi tiết hồ sơ cá nhân sinh viên
@@ -37,6 +38,17 @@ export class StudentProfileRepo {
     // Cập nhật SĐT, Email, Địa chỉ sinh viên
     async updateStudentProfile(studentId: number, phone: string, email: string, address: string) {
         const pool = await connnectDB();
+        // Lấy TeacherId của lớp sinh viên hiện tại trước khi cập nhật
+        const teacherResult = await pool.request()
+            .input("StudentId", sql.Int, studentId)
+            .query(`
+                SELECT c.TeacherId
+                FROM Students s
+                INNER JOIN Classes c ON s.ClassId = c.ClassId
+                WHERE s.StudentId = @StudentId;
+            `);
+
+        const teacherId: number | undefined = teacherResult.recordset[0]?.TeacherId;
         const query = `
             UPDATE Students
             SET Phone = @Phone,
@@ -51,7 +63,9 @@ export class StudentProfileRepo {
             .input("Email", sql.VarChar(100), email)
             .input("Address", sql.NVarChar(255), address)
             .query(query);
-
+        if(result.rowsAffected[0] > 0 && teacherId) {
+            await redis.del(`Teacher:Students:${teacherId}`);
+        }       
         return result.rowsAffected[0] > 0;
     }
 

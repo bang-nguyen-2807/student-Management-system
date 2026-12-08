@@ -1,5 +1,6 @@
 import { connnectDB } from "../../../config/database";
 import sql from "mssql"
+import { redis } from "../../../config/redis";
 export class TeacherManagerStudentRepo{
     // GET total number of students supervised by the teacher
     async totalStudent(teacherId : number){
@@ -127,6 +128,11 @@ export class TeacherManagerStudentRepo{
     }
     // GET List student by teacher
     async listStudentByTeacher(teacherId : number){
+        const cacheKey = `Teacher:Students:${teacherId}`;
+        const catched = await redis.get(cacheKey);
+        if(catched !== null){
+            return JSON.parse(catched);
+        }
         const pool = await connnectDB();
         let query = `
             SELECT
@@ -151,6 +157,9 @@ export class TeacherManagerStudentRepo{
             ORDER BY s.StudentId;
         `
         const result = await pool.request().input("TeacherId" , sql.Int , teacherId).query(query);
+        await redis.set(cacheKey, JSON.stringify(result.recordset), {
+            EX: 60, // Cache for 5 minutes
+        });
         return result.recordset
     }
     // GET 5 top student success

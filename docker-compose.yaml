@@ -1,0 +1,33 @@
+services:
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    env_file:
+      - ./front-end/my-app/.env.local
+    environment:
+      ACCEPT_EULA: "Y"
+    ports:
+      - "14330:1433"
+    volumes:
+      - student-data:/var/opt/mssql
+  backend:
+    build:
+      context: ./back-end
+      dockerfile: Dockerfile
+    env_file:
+      - ./front-end/my-app/.env.local
+    ports:
+      - "5000:5000"
+    depends_on:
+      - database
+  frontend:
+    build:
+      context: ./front-end/my-app
+      dockerfile: Dockerfile
+    env_file:
+      - ./front-end/my-app/.env.local
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+volumes:
+  student-data:
